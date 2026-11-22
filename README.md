@@ -96,11 +96,51 @@ python main.py train --model simplecnn
 python main.py train --model resnet18 --epochs 200 --batch-size 128 --lr 0.1
 ```
 
-### Streamlit Web App
+### Export Model (ONNX + TorchScript)
 
 ```bash
-pip install -r requirements.txt
-streamlit run streamlit_app.py
+uv pip install onnx onnxruntime        # or: pip install -e ".[export]"
+python export_model.py                 # auto-detects resnet18 / simplecnn
+```
+
+Creates `models/model.onnx`, `models/model.torchscript.pt` and `models/model_meta.json`
+(class names + preprocessing), and checks both exports reproduce the PyTorch logits.
+Commit these files (they are tracked with Git LFS) so the server can pull them.
+
+### Inference API (FastAPI)
+
+```bash
+pip install -r api/requirements.txt    # no PyTorch needed for the ONNX backend
+uvicorn api.main:app --port 8000       # docs: http://localhost:8000/docs
+```
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | Liveness + loaded backend/architecture |
+| GET | `/model` | Class names, input size, normalization |
+| POST | `/predict?top_k=3` | Multipart `file` → label, confidence, top-k, all probabilities |
+| POST | `/predict/batch?top_k=3` | Multipart `files` (repeat field) → list of results |
+
+```bash
+curl -F "file=@dataset_samples/sample_1_frog.png" "http://localhost:8000/predict?top_k=3"
+```
+
+Configuration (env vars): `MODEL_BACKEND` (`onnx` default / `torchscript`), `MODEL_DIR`,
+`INFERENCE_THREADS`, `MAX_UPLOAD_BYTES` (default 5 MB), `MAX_BATCH_SIZE` (default 16).
+
+### Streamlit Web App
+
+The Streamlit app is a thin client of the API:
+
+```bash
+uvicorn api.main:app --port 8000                     # terminal 1
+API_URL=http://localhost:8000 streamlit run streamlit_app.py   # terminal 2
+```
+
+### Tests
+
+```bash
+pytest -q
 ```
 
 ### Evaluation

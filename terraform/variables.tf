@@ -27,6 +27,12 @@ variable "app_port" {
   default     = 8501
 }
 
+variable "api_port" {
+  description = "Port for the internal FastAPI inference service (bound to 127.0.0.1, not exposed)"
+  type        = number
+  default     = 8000
+}
+
 variable "github_repo_url" {
   description = "GitHub repository URL to clone"
   type        = string

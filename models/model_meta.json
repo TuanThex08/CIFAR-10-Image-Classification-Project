@@ -1,0 +1,39 @@
+{
+  "architecture": "simplecnn",
+  "num_classes": 10,
+  "class_names": [
+    "plane",
+    "car",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "image_size": 32,
+  "mean": [
+    0.4914,
+    0.4822,
+    0.4465
+  ],
+  "std": [
+    0.2023,
+    0.1994,
+    0.201
+  ],
+  "input_name": "input",
+  "output_name": "logits",
+  "output": "logits",
+  "onnx_opset": 17,
+  "files": {
+    "onnx": "model.onnx",
+    "torchscript": "model.torchscript.pt"
+  },
+  "source_checkpoint": "best_model.pt",
+  "source_sha256": "3a924a872a1b9f90b372b9398bb19b7a75ca209caa96222f448336055c3dcb52",
+  "exported_at": "2026-11-22T12:11:16+00:00",
+  "torch_version": "2.8.0+cu128"
+}

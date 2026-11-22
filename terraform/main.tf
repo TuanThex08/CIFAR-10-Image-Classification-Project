@@ -86,6 +86,7 @@ resource "aws_instance" "app" {
   user_data = templatefile("${path.module}/user_data.sh", {
     github_repo_url = var.github_repo_url
     app_port        = var.app_port
+    api_port        = var.api_port
   })
 
   tags = {
