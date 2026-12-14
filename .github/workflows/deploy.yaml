@@ -149,15 +149,18 @@ jobs:
               env:
                 IID: ${{ needs.terraform.outputs.instance_id }}
               run: |
+                # EC2 vua tao lai (sau destroy): SSM Online truoc khi user_data cai xong docker
+                # va ghi deploy.sh -> cho cloud-init chay xong roi moi deploy.
+                # EC2 dang chay san thi "cloud-init status --wait" tra ve ngay.
                 CMD_ID=$(aws ssm send-command --instance-ids "$IID" \
                   --document-name AWS-RunShellScript \
-                  --parameters 'commands=["/opt/app/deploy.sh"]' \
+                  --parameters 'commands=["cloud-init status --wait >/dev/null || true","test -x /opt/app/deploy.sh || { echo user_data loi - xem /var/log/cloud-init-output.log; exit 1; }","/opt/app/deploy.sh"]' \
                   --comment "deploy ${GITHUB_SHA::7}" \
                   --query Command.CommandId --output text)
 
-                # Keo image ~400 MB tren t3.micro co the mat vai phut: cho toi da 10 phut
+                # EC2 moi: cho user_data (cai docker) + keo image tren t3.micro: toi da 15 phut
                 STATUS=Pending
-                for i in $(seq 1 60); do
+                for i in $(seq 1 90); do
                   STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$IID" \
                     --query Status --output text 2>/dev/null || echo Pending)
                   case "$STATUS" in Pending|InProgress|Delayed) sleep 10 ;; *) break ;; esac

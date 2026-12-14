@@ -2,8 +2,9 @@
 # Xoa: EC2, EBS, security group, ECR (ca image), bucket model S3 (ca model), IAM role cua EC2.
 # KHONG xoa: bucket state (cifar10-app-tfstate-...) vi no khong do Terraform quan ly.
 #
-# Tao lai sau khi destroy: model tren S3 da bi xoa nen lan dau phai chay
-# "terraform apply" tren may (de upload model), sau do push len master-demo nhu binh thuong.
+# Tao lai sau khi destroy: chi can push len master-demo (hoac chay lai Deploy app).
+# Model nam co dinh o s3://cifar10-app-tfstate-697961193378/model-store/ (destroy khong xoa),
+# deploy.yaml tu tai ve; buoc SSM tu doi EC2 moi chay xong user_data roi moi deploy.
 name: Destroy infra
 
 on:
