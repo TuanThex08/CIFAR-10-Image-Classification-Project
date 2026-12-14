@@ -1,0 +1,24 @@
+# Khong gui vao build context: lam build cham va image to
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[oc]
+*.egg-info
+
+# Du lieu, model, ket qua: model duoc tai tu S3 luc chay
+data/
+models/
+results/
+experiments/
+*.pt
+*.pth
+*.onnx
+
+# Ha tang va tai lieu
+terraform/
+tests/
+*.md
+uv.lock
+.env

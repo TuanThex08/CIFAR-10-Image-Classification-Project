@@ -1,0 +1,25 @@
+{
+ "name": "g_gpu_amp_nchw_compile",
+ "label": "(g) (f) + torch.compile",
+ "spec": {
+  "loader": "gpu",
+  "amp": true,
+  "channels_last": false,
+  "compile": true,
+  "label": "(g) (f) + torch.compile"
+ },
+ "warmup_epoch_s": 117.35084049997386,
+ "epoch_times_s": [
+  19.558218399994075,
+  19.64261290000286,
+  20.047030200017616
+ ],
+ "epoch_s": 19.749287166671518,
+ "images_per_epoch": 49920,
+ "throughput_img_s": 2527.686168047824,
+ "peak_mem_gb": 0.8792977333068848,
+ "cpu_workers": 2,
+ "batch_size": 256,
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.8.0+cu128"
+}

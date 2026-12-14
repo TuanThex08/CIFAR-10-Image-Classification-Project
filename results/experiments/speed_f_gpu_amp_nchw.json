@@ -1,0 +1,25 @@
+{
+ "name": "f_gpu_amp_nchw",
+ "label": "(f) GPU data + AMP, NCHW (no channels_last)",
+ "spec": {
+  "loader": "gpu",
+  "amp": true,
+  "channels_last": false,
+  "compile": false,
+  "label": "(f) GPU data + AMP, NCHW (no channels_last)"
+ },
+ "warmup_epoch_s": 37.23182930005714,
+ "epoch_times_s": [
+  25.11397029994987,
+  25.32085899997037,
+  25.367941499920562
+ ],
+ "epoch_s": 25.2675902666136,
+ "images_per_epoch": 49920,
+ "throughput_img_s": 1975.6533754609736,
+ "peak_mem_gb": 0.8875951766967773,
+ "cpu_workers": 2,
+ "batch_size": 256,
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.8.0+cu128"
+}

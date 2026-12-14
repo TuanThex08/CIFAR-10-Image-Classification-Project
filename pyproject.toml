@@ -23,23 +23,47 @@ classifiers = [
 ]
 
 dependencies = [
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
+    # Pinned: CUDA 12.8 builds come from the pytorch-cu128 index (see [tool.uv.sources]),
+    # and triton-windows 3.4.x (needed by torch.compile on Windows) only works with torch 2.8.
+    "torch==2.8.0",
+    "torchvision==0.23.0",
+    "triton-windows>=3.4,<3.5; sys_platform == 'win32'",
     "numpy>=1.24.0",
     "matplotlib>=3.7.0",
     "seaborn>=0.12.0",
     "scikit-learn>=1.2.0",
     "tqdm>=4.65.0",
     "streamlit>=1.24.0",
+    "pillow>=9.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "python-multipart>=0.0.9",
+    "onnx>=1.15.0",
+    "onnxruntime>=1.17.0",
 ]
 
-[project.optional-dependencies]
+# PEP 735 group: `uv sync` / `uv run` install it by default, so tests keep working.
+[dependency-groups]
 dev = [
     "pytest>=7.0.0",
+    "httpx>=0.27.0",
     "black>=23.0.0",
     "flake8>=6.0.0",
     "isort>=5.12.0",
 ]
+
+[tool.uv]
+# Only resolve for the platforms this project runs on (no macOS: no CUDA wheels).
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true  # only torch/torchvision come from here; everything else from PyPI
 
 [project.urls]
 Homepage = "https://github.com/yourusername/cv-project"
@@ -64,4 +88,5 @@ line_length = 100
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 python_files = "test_*.py"

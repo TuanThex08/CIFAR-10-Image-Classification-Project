@@ -149,7 +149,19 @@ class GPUDataLoader:
         # gather -> (b, 32, 32, C) then back to NCHW
         xp = xp.permute(0, 2, 3, 1)
         out = xp[bi, rows.view(b, 32, 1), cols.view(b, 1, 32)]
-        return out.permute(0, 3, 1, 2).contiguous(memory_format=torch.channels_last)
+        out = out.permute(0, 3, 1, 2)
+        if config.CUTOUT_ENABLED:
+            # Cutout (DeVries & Taylor, 2017): zero one CUTOUT_SIZE x CUTOUT_SIZE square per
+            # image (0 = dataset mean after normalization). The centre may lie near the
+            # border, so the square is clipped, as in the original implementation.
+            half = config.CUTOUT_SIZE // 2
+            cy = torch.randint(0, 32, (b, 1, 1), device=self.device)
+            cx = torch.randint(0, 32, (b, 1, 1), device=self.device)
+            ys = ar.view(1, 32, 1)
+            xs = ar.view(1, 1, 32)
+            inside = (ys >= cy - half) & (ys < cy + half) & (xs >= cx - half) & (xs < cx + half)
+            out = out * (~inside).unsqueeze(1).to(out.dtype)
+        return out.contiguous(memory_format=torch.channels_last)
 
     def __iter__(self):
         if self.train:

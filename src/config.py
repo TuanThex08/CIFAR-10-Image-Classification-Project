@@ -38,6 +38,8 @@ class Config:
     # torch.compile: needs `triton-windows` 3.4.x for torch 2.8 (uv pip install "triton-windows<3.5,>=3.4").
     # Measured on RTX 3050 Laptop: ~8x faster per step; first epoch adds ~60s compile time (cached after).
     COMPILE_MODEL: bool = True
+    CHANNELS_LAST: bool = True  # NHWC; RTX 3050 + torch 2.8: ~same speed as NCHW with compile, ~5.6x slower in eager mode
+    USE_AMP: bool = True  # mixed precision (FP16 autocast + GradScaler); only effective on CUDA
     COMPILE_CACHE_DIR: str = r"C:\tic"  # short path: default %TEMP% path breaks Windows MAX_PATH
     SEED: int = 42
     NUM_WORKERS: int = 4  # each worker commits ~1.6GB on Windows (torch+CUDA re-import)

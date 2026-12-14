@@ -10,3 +10,13 @@ wheels/
 .venv
 data/
 models/*.pt
+models/*.onnx
+terraform.tfvars
+
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log

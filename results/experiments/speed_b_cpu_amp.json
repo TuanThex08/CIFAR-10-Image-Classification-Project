@@ -1,0 +1,25 @@
+{
+ "name": "b_cpu_amp",
+ "label": "(b) (a) + AMP",
+ "spec": {
+  "loader": "cpu",
+  "amp": true,
+  "channels_last": false,
+  "compile": false,
+  "label": "(b) (a) + AMP"
+ },
+ "warmup_epoch_s": 50.09006119996775,
+ "epoch_times_s": [
+  26.017351599992253,
+  26.06619609997142,
+  26.10079059994314
+ ],
+ "epoch_s": 26.061446099968936,
+ "images_per_epoch": 49920,
+ "throughput_img_s": 1915.4731402283737,
+ "peak_mem_gb": 0.7379226684570312,
+ "cpu_workers": 2,
+ "batch_size": 256,
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.8.0+cu128"
+}

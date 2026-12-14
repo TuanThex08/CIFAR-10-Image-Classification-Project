@@ -1,0 +1,25 @@
+{
+ "name": "a_cpu_fp32",
+ "label": "(a) DataLoader CPU + FP32",
+ "spec": {
+  "loader": "cpu",
+  "amp": false,
+  "channels_last": false,
+  "compile": false,
+  "label": "(a) DataLoader CPU + FP32"
+ },
+ "warmup_epoch_s": 53.874943000031635,
+ "epoch_times_s": [
+  41.68869560002349,
+  41.836525900056586,
+  41.957487200037576
+ ],
+ "epoch_s": 41.82756956670588,
+ "images_per_epoch": 49920,
+ "throughput_img_s": 1193.471208514481,
+ "peak_mem_gb": 1.311272144317627,
+ "cpu_workers": 2,
+ "batch_size": 256,
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.8.0+cu128"
+}

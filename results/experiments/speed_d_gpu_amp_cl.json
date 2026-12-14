@@ -1,0 +1,25 @@
+{
+ "name": "d_gpu_amp_cl",
+ "label": "(d) (c) + data and augmentation on GPU",
+ "spec": {
+  "loader": "gpu",
+  "amp": true,
+  "channels_last": true,
+  "compile": false,
+  "label": "(d) (c) + data and augmentation on GPU"
+ },
+ "warmup_epoch_s": 152.5181658999063,
+ "epoch_times_s": [
+  141.7839694999857,
+  142.19141929992475,
+  141.782421000069
+ ],
+ "epoch_s": 141.9192699333265,
+ "images_per_epoch": 49920,
+ "throughput_img_s": 351.7492728327334,
+ "peak_mem_gb": 0.8784580230712891,
+ "cpu_workers": 2,
+ "batch_size": 256,
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.8.0+cu128"
+}

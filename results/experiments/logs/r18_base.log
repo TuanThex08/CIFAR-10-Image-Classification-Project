@@ -1,0 +1,7 @@
+[Trainer] torch.compile enabled
+[Validation] Loss: 1.5366 | Top-1: 49.62% | Top-5: 89.94%
+[Validation] Loss: 1.0574 | Top-1: 64.86% | Top-5: 96.92%
+[Validation] Loss: 1.0275 | Top-1: 65.93% | Top-5: 96.67%
+[Validation] Loss: 1.0122 | Top-1: 68.24% | Top-5: 97.84%
+[Validation] Loss: 0.9151 | Top-1: 71.93% | Top-5: 97.62%
+[Validation] Loss: 0.6187 | Top-1: 79.04% | Top-5: 99.06%
