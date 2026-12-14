@@ -63,18 +63,22 @@ jobs:
             - name: Init (state tren S3)
               run: terraform init -input=false
 
-            # best_model.onnx khong co tren git: tai model dang co tren S3 ve truoc,
-            # neu khong Terraform se tuong file da bi xoa va xoa luon tren S3.
+            # Model khong co tren git: tai ban co dinh trong bucket state ve truoc
+            # (bucket state khong do Terraform quan ly nen destroy khong xoa).
+            # Terraform se upload tiep sang bucket models cua app cho EC2.
+            # Model moi: aws s3 cp models/<file> s3://cifar10-app-tfstate-697961193378/model-store/<file>
             - name: Dong bo model tu S3
+              env:
+                MODEL_STORE: s3://cifar10-app-tfstate-697961193378/model-store/
               run: |
-                BUCKET=$(terraform output -raw models_bucket 2>/dev/null || true)
-                if [ -n "$BUCKET" ]; then
-                  aws s3 sync "s3://$BUCKET/models/" ../models/ --exclude "*" --include "best_model.*"
-                fi
-                if [ ! -f ../models/best_model.onnx ]; then
-                  echo "::error::Khong co models/best_model.onnx. Lan dau hay chay 'terraform apply' tren may (co du model) de upload len S3."
-                  exit 1
-                fi
+                mkdir -p ../models
+                aws s3 sync "$MODEL_STORE" ../models/ --exclude "*" --include "best_model.pt" --include "best_model.onnx"
+                for f in best_model.pt best_model.onnx; do
+                  if [ ! -f "../models/$f" ]; then
+                    echo "::error::Thieu $f trong $MODEL_STORE. Upload 1 lan: aws s3 cp models/$f ${MODEL_STORE}$f"
+                    exit 1
+                  fi
+                done
 
             - name: Plan
               run: terraform plan -input=false -out=tfplan
