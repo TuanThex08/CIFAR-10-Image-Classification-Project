@@ -3,6 +3,23 @@ name: Deploy app
 on:
     push:
         branches: [master-demo]
+        # Chi deploy khi doi file anh huong toi image hoac ha tang.
+        # Sua README, *.md, experiments/, script train... -> KHONG chay.
+        # Them thu muc moi vao Dockerfile (COPY) thi nho them vao day.
+        # Deploy tay bat cu luc nao: Actions > Deploy app > Run workflow.
+        paths:
+            - 'src/**'
+            - 'api/**'
+            - 'streamlit_app.py'
+            - '.streamlit/**'
+            - 'dataset_samples/**'
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'requirements-deploy.txt'
+            - 'terraform/**'
+            - 'tests/**'
+            - '.github/workflows/deploy.yaml'
+            - '.github/workflows/test.yaml'
     workflow_dispatch:
 
 permissions:

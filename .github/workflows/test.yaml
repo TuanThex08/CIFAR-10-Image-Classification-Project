@@ -1,10 +1,44 @@
 name: CI
 
 on:
+    # Cung danh sach file voi deploy.yaml, them export_onnx.py va requirements.txt
+    # (tests import export_onnx, CI cai thu vien tu requirements.txt).
+    # Sua README, *.md, experiments/... -> KHONG chay CI.
     push:
         branches: [master]
+        paths:
+            - 'src/**'
+            - 'api/**'
+            - 'streamlit_app.py'
+            - '.streamlit/**'
+            - 'dataset_samples/**'
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'requirements-deploy.txt'
+            - 'terraform/**'
+            - 'tests/**'
+            - '.github/workflows/deploy.yaml'
+            - '.github/workflows/test.yaml'
+            - 'export_onnx.py'
+            - 'requirements.txt'
     pull_request:
-        branches: [master,master-demo]
+        branches: [master, master-demo]
+        paths:
+            - 'src/**'
+            - 'api/**'
+            - 'streamlit_app.py'
+            - '.streamlit/**'
+            - 'dataset_samples/**'
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'requirements-deploy.txt'
+            - 'terraform/**'
+            - 'tests/**'
+            - '.github/workflows/deploy.yaml'
+            - '.github/workflows/test.yaml'
+            - 'export_onnx.py'
+            - 'requirements.txt'
+    # Bam tay va khi deploy.yaml goi toi: luon chay (deploy.yaml da tu loc theo file)
     workflow_dispatch:
     workflow_call:
 permissions:
