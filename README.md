@@ -195,7 +195,7 @@ GitHub Actions ── ci: pytest + terraform validate
    │
    └── deploy: docker build → push to ECR → SSM Run Command → /opt/app/deploy.sh on EC2
                                                               │
-EC2 t3.micro (Amazon Linux 2023, default VPC)  ◄──────────────┘
+EC2 t3.small (Amazon Linux 2023, default VPC)  ◄──────────────┘
    ├── container "streamlit"  :8501   (Streamlit, PyTorch CPU)
    └── container "api"        :8000   (FastAPI, ONNX Runtime)
         both mount /opt/models (synced from the S3 models bucket)
@@ -217,14 +217,14 @@ Terraform creates:
 | `iam.tf` | EC2 role: SSM, ECR pull, read the models bucket |
 | `networks.tf` | Security group: inbound 8501 (and 8000 when `enable_api = true`) |
 
-On first boot, `user_data.sh.tftpl` adds 2 GB swap (t3.micro has 1 GB RAM), installs Docker, and writes `/opt/app/deploy.sh`. That script syncs the models from S3, pulls the image from ECR, and restarts both containers. CI calls the same script for every deployment.
+On first boot, `user_data.sh.tftpl` adds 2 GB swap as a safety margin (t3.small has 2 GB RAM), installs Docker, and writes `/opt/app/deploy.sh`. That script syncs the models from S3, pulls the image from ECR, and restarts both containers. CI calls the same script for every deployment.
 
 Main variables (`terraform/variables.tf`):
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `aws_region` | `ap-southeast-2` | AWS region |
-| `instance_type` | `t3.micro` | EC2 type |
+| `instance_type` | `t3.small` | EC2 type (2 vCPU, 2 GB RAM; enough for about 5 users) |
 | `root_volume_size` | `20` | Root disk (GB) |
 | `app_port` | `8501` | Public Streamlit port |
 | `enable_api` | `true` | Also run the FastAPI container |
@@ -285,7 +285,7 @@ The state bucket and `model-store/` are kept. To bring the app back, push to `ma
 
 ### Cost notes
 
-- One `t3.micro`, a 20 GB gp3 volume, ECR storage (~0.5 GB image) and S3 (~90 MB models). There is no NAT gateway, load balancer or Elastic IP.
+- One `t3.small` (about 0.026 USD per hour in ap-southeast-2), a 20 GB gp3 volume, ECR storage (~0.5 GB image) and S3 (~90 MB models). There is no NAT gateway, load balancer or Elastic IP.
 - Free Tier eligibility depends on the AWS account. Run **Destroy infra** when the app is not needed.
 
 ##  Results & Metrics

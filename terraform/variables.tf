@@ -10,12 +10,13 @@ variable "project_name" {
   default     = "cifar10-app"
 }
 
-# Free tier: 750 gio/thang cho 1 instance t2.micro/t3.micro.
-# ec2.tf con kiem tra lai bang danh sach free-tier-eligible cua chinh region nay.
+# t3.small: 2 vCPU, 2 GB RAM (~0.0264 USD/gio o ap-southeast-2), du cho ~5 nguoi dung.
+# t3.micro (1 GB) phai dung swap vi 2 container can ~1,1-1,3 GB -> cham.
+# ec2.tf kiem tra lai bang danh sach free-tier-eligible cua chinh region nay.
 variable "instance_type" {
   description = "Loai EC2, bat buoc thuoc free tier"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 # Free tier: 30 GB EBS. Swap 2GB + Docker image + OS can khoang 10-12 GB.
