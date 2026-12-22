@@ -1,0 +1,11 @@
+# Thu vien de CHAY app tren server (khong co thu vien train/ve bieu do).
+# torch/torchvision ban CPU duoc cai rieng trong Dockerfile tu index cua PyTorch.
+# Phien ban khop voi uv.lock (Python 3.12) de server chay giong may local.
+numpy==2.4.6
+pillow==12.2.0
+streamlit==1.57.0
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.47.0
+python-multipart==0.0.29
+onnxruntime==1.32.0

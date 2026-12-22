@@ -1,0 +1,56 @@
+#!/bin/bash
+# Chay 1 lan khi EC2 khoi dong lan dau. Xem log: /var/log/cloud-init-output.log
+# Luu y: $${ten} la bien Terraform. Bien bash viet dang $VAR (khong ngoac nhon).
+set -euxo pipefail
+
+# 1) Swap 2 GB: t3.micro chi co 1 GB RAM, chay 2 container PyTorch se thieu
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# 2) Docker
+dnf install -y docker
+systemctl enable --now docker
+
+# 3) Script deploy: user_data goi lan dau, CI/CD goi lai qua SSM Run Command
+mkdir -p /opt/app /opt/models
+cat > /opt/app/deploy.sh <<'DEPLOY'
+#!/bin/bash
+# Tai model moi nhat tu S3, keo image moi tu ECR va chay lai container.
+set -euxo pipefail
+
+aws s3 sync s3://${bucket}/models/ /opt/models/ --region ${region}
+
+aws ecr get-login-password --region ${region} \
+  | docker login --username AWS --password-stdin ${registry}
+docker pull ${image}
+
+docker rm -f streamlit api 2>/dev/null || true
+
+docker run -d --name streamlit --restart unless-stopped \
+  -p ${app_port}:8501 \
+  -v /opt/models:/app/models:ro \
+  --log-opt max-size=10m --log-opt max-file=3 \
+  ${image}
+%{ if enable_api ~}
+
+docker run -d --name api --restart unless-stopped \
+  -p ${api_port}:8000 \
+  -v /opt/models:/app/models:ro \
+  -e MODEL_PATH=/app/models/best_model.onnx \
+  -e DEVICE=cpu \
+  --log-opt max-size=10m --log-opt max-file=3 \
+  ${image} uvicorn api.main:app --host 0.0.0.0 --port 8000
+%{ endif ~}
+
+# Xoa image cu de khong day o dia
+docker image prune -f
+DEPLOY
+chmod +x /opt/app/deploy.sh
+
+# 4) Deploy lan dau. Neu ECR chua co image thi bo qua, cho CI/CD deploy sau.
+/opt/app/deploy.sh || echo "Chua deploy duoc (ECR chua co image?). Chay lai: sudo /opt/app/deploy.sh"

@@ -35,7 +35,7 @@ class Trainer:
         self.criterion = nn.CrossEntropyLoss()
 
         # Mixed precision (AMP) - only effective on CUDA
-        self.use_amp = (self.device.type == "cuda")
+        self.use_amp = config.USE_AMP and self.device.type == "cuda"
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.use_amp)
 
         # GPU speed optimizations (fixed 32x32 input -> cudnn can autotune)
@@ -44,6 +44,12 @@ class Trainer:
             # TF32 matmul/conv on Ampere+ (free speedup, negligible accuracy impact)
             torch.backends.cuda.matmul.allow_tf32 = True
             torch.backends.cudnn.allow_tf32 = True
+        # channels_last (NHWC). Measured on RTX 3050 Laptop + torch 2.8 (experiments/): with
+        # torch.compile it is as fast as NCHW (19.5 vs 19.7 s/epoch); in eager mode it is
+        # ~5.6x SLOWER (142 vs 25 s/epoch). Set CHANNELS_LAST=False when not compiling.
+        self.channels_last = config.CHANNELS_LAST and self.device.type == "cuda"
+        self.input_format = torch.channels_last if self.channels_last else torch.contiguous_format
+        if self.channels_last:
             self.model = self.model.to(memory_format=torch.channels_last)
 
         # torch.compile (PyTorch 2.x) - fuses kernels, big speedup after warmup.
@@ -102,8 +108,7 @@ class Trainer:
         for batch_idx, (inputs, targets) in enumerate(train_loader):
             inputs = inputs.to(self.device, non_blocking=True)
             targets = targets.to(self.device, non_blocking=True)
-            if self.use_amp:
-                inputs = inputs.to(memory_format=torch.channels_last)
+            inputs = inputs.contiguous(memory_format=self.input_format)
 
             # Forward pass (autocast for mixed precision on GPU)
             with torch.autocast(device_type=self.device.type, enabled=self.use_amp):
@@ -156,8 +161,7 @@ class Trainer:
             for inputs, targets in val_loader:
                 inputs = inputs.to(self.device, non_blocking=True)
                 targets = targets.to(self.device, non_blocking=True)
-                if self.use_amp:
-                    inputs = inputs.to(memory_format=torch.channels_last)
+                inputs = inputs.contiguous(memory_format=self.input_format)
 
                 outputs = self.model(inputs)
                 loss = self.criterion(outputs, targets)

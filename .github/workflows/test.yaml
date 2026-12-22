@@ -1,0 +1,90 @@
+name: CI
+
+on:
+    # Cung danh sach file voi deploy.yaml, them export_onnx.py va requirements.txt
+    # (tests import export_onnx, CI cai thu vien tu requirements.txt).
+    # Sua README, *.md, experiments/... -> KHONG chay CI.
+    push:
+        branches: [master]
+        paths:
+            - 'src/**'
+            - 'api/**'
+            - 'streamlit_app.py'
+            - '.streamlit/**'
+            - 'dataset_samples/**'
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'requirements-deploy.txt'
+            - 'terraform/**'
+            - 'tests/**'
+            - '.github/workflows/deploy.yaml'
+            - '.github/workflows/test.yaml'
+            - 'export_onnx.py'
+            - 'requirements.txt'
+    pull_request:
+        branches: [master, master-demo]
+        paths:
+            - 'src/**'
+            - 'api/**'
+            - 'streamlit_app.py'
+            - '.streamlit/**'
+            - 'dataset_samples/**'
+            - 'Dockerfile'
+            - '.dockerignore'
+            - 'requirements-deploy.txt'
+            - 'terraform/**'
+            - 'tests/**'
+            - '.github/workflows/deploy.yaml'
+            - '.github/workflows/test.yaml'
+            - 'export_onnx.py'
+            - 'requirements.txt'
+    # Bam tay va khi deploy.yaml goi toi: luon chay (deploy.yaml da tu loc theo file)
+    workflow_dispatch:
+    workflow_call:
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{github.ref}}
+    cancel-in-progress: ${{github.event_name == 'pull_request'}}
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            
+            - uses: actions/setup-python@v5
+              with:
+               python-version: "3.12"
+               cache: pip
+            
+            - name: Cai dependencies(torch ban GPU)
+              run: |
+                python -m pip install --upgrade pip
+                pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+                pip install -r requirements.txt
+                pip install pytest httpx
+            - name: Chay test
+              run : pytest -q tests
+
+    terraform:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: terraform
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: hashicorp/setup-terraform@v3
+              with:
+                terraform_version: 1.17.1
+
+            - name: Kiem tra dinh dang
+              run: terraform fmt -check -recursive
+
+            # -backend=false: chi kiem tra cu phap, khong can quyen AWS
+            - name: Validate
+              run: |
+                terraform init -backend=false -input=false
+                terraform validate
